@@ -44,6 +44,7 @@ use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationCo
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/upload-image', [DashboardController::class, 'uploadImage'])->name('upload_image');
     
     Route::resource('tours', AdminTourController::class);
     Route::patch('tours/{tour}/status', [AdminTourController::class, 'toggleStatus'])->name('tours.toggleStatus');

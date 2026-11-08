@@ -50,3 +50,11 @@ ADD `alamat` VARCHAR(255) NULL AFTER `bahasa`,
 ADD `nickname` VARCHAR(255) NULL AFTER `status`,
 ADD `social_media` VARCHAR(255) NULL AFTER `nickname`,
 ADD `profile_photo_path` VARCHAR(255) NULL AFTER `social_media`;
+
+
+-- 4. PERBESAR KAPASITAS KOLOM KONTEN (Agar tidak pernah 'Data too long' saat input teks panjang)
+ALTER TABLE `tour` MODIFY `content` LONGTEXT NULL;
+ALTER TABLE `funactivity` MODIFY `content` LONGTEXT NULL;
+ALTER TABLE `berita` MODIFY `content` LONGTEXT NULL;
+
+

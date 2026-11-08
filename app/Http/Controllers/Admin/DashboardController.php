@@ -13,6 +13,7 @@ use App\Models\JobApplication;
 use App\Models\Funactivity;
 use App\Models\HotelTransfer;
 use App\Models\Airport;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -49,5 +50,32 @@ class DashboardController extends Controller
             'recent_job_applications',
             'monthlyBookings'
         ));
+    }
+
+    public function uploadImage(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp,svg|max:10240',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $extension = $file->getClientOriginalExtension() ?: 'png';
+            $filename = 'content_' . time() . '_' . Str::random(10) . '.' . strtolower($extension);
+            $destinationPath = public_path('images/content');
+
+            if (!file_exists($destinationPath)) {
+                mkdir($destinationPath, 0755, true);
+            }
+
+            $file->move($destinationPath, $filename);
+
+            return response()->json([
+                'success' => true,
+                'url' => asset('images/content/' . $filename),
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Tidak ada file gambar yang diunggah.'], 400);
     }
 }

@@ -181,9 +181,52 @@
                     ['table', ['table']],
                     ['insert', ['link', 'picture', 'video']],
                     ['view', ['fullscreen', 'codeview', 'help']]
-                ]
+                ],
+                callbacks: {
+                    onImageUpload: function(files) {
+                        const editor = $(this);
+                        for (let i = 0; i < files.length; i++) {
+                            uploadSummernoteImage(files[i], editor);
+                        }
+                    }
+                }
             });
         });
+
+        function uploadSummernoteImage(file, editor) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('_token', csrfToken);
+
+            fetch('{{ route("admin.upload_image") }}', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => { throw new Error(data.message || 'Gagal mengupload gambar.'); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && data.url) {
+                    editor.summernote('insertImage', data.url, function($image) {
+                        $image.css('max-width', '100%');
+                        $image.css('height', 'auto');
+                        $image.addClass('rounded-xl my-3 shadow-sm');
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error uploading image:', error);
+                alert('Gagal mengunggah gambar: ' + error.message);
+            });
+        }
 
         // Global status toggle for Show/Hide items
         async function toggleItemStatus(btn, url) {
