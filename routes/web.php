@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationCo
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/upload-image', [DashboardController::class, 'uploadImage'])->name('upload_image');
+    Route::resource('users', \App\Http\Controllers\Admin\UserController::class)->only(['index', 'edit', 'update']);
     
     Route::resource('tours', AdminTourController::class);
     Route::patch('tours/{tour}/status', [AdminTourController::class, 'toggleStatus'])->name('tours.toggleStatus');
@@ -85,6 +86,73 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('job-applications/{application}', [AdminJobApplicationController::class, 'show'])->name('job_applications.show');
     Route::patch('job-applications/{application}/status', [AdminJobApplicationController::class, 'updateStatus'])->name('job_applications.updateStatus');
     Route::delete('job-applications/{application}', [AdminJobApplicationController::class, 'destroy'])->name('job_applications.destroy');
+
+    // ==========================================
+    // Buku Kas Keuangan (Uang Masuk & Keluar)
+    // ==========================================
+    Route::prefix('finance')->name('finance.')->group(function () {
+        // Halaman Landing Kategori Keuangan (Tour, Fun Activity, Transfer, Mobil)
+        Route::get('/kategori', [\App\Http\Controllers\Admin\Finance\FinanceCategoryController::class, 'index'])->name('kategori');
+
+        // Halaman 1: Keuangan Umum
+        Route::get('/', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'general'])->name('general');
+        Route::get('/general', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'general'])->name('general.alias');
+        Route::get('/index', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'general'])->name('index');
+        Route::get('/dashboard', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'general'])->name('dashboard');
+        
+        // Halaman 2: Keuangan Program (Tour, Mobil, Transfer)
+        Route::get('/programs', [\App\Http\Controllers\Admin\Finance\ProgramFinanceController::class, 'index'])->name('programs.index');
+        Route::get('/programs/print', [\App\Http\Controllers\Admin\Finance\ProgramFinanceController::class, 'print'])->name('programs.print');
+        Route::get('/programs/create', [\App\Http\Controllers\Admin\Finance\ProgramCreationController::class, 'create'])->name('programs.create');
+        Route::post('/programs', [\App\Http\Controllers\Admin\Finance\ProgramCreationController::class, 'store'])->name('programs.store');
+
+        // Riwayat Semua Transaksi
+        Route::get('/transactions', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'transactions'])->name('transactions');
+
+        // Fitur Kas Masuk & Kas Keluar
+        Route::get('/cashbook', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'transactions'])->name('cashbook.index');
+        Route::get('/cashbook/create', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'create'])->name('cashbook.create');
+        Route::post('/cashbook', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'store'])->name('cashbook.store');
+        Route::get('/cashbook/{transaction}/edit', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'edit'])->name('cashbook.edit');
+        Route::put('/cashbook/{transaction}', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'update'])->name('cashbook.update');
+        Route::delete('/cashbook/{transaction}', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'destroy'])->name('cashbook.destroy');
+        Route::get('/cashbook/export', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'export'])->name('cashbook.export');
+        Route::get('/cashbook/print', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'print'])->name('cashbook.print');
+        Route::get('/cashbook/{transaction}/invoice', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'invoice'])->name('cashbook.invoice');
+        Route::get('/cashbook/{transaction}/receipt', [\App\Http\Controllers\Admin\Finance\CashBookController::class, 'receipt'])->name('cashbook.receipt');
+
+        // Manajemen Jenis Transaksi (Kategori Uang Masuk & Keluar)
+        Route::get('/categories', [\App\Http\Controllers\Admin\Finance\FinancialCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [\App\Http\Controllers\Admin\Finance\FinancialCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [\App\Http\Controllers\Admin\Finance\FinancialCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [\App\Http\Controllers\Admin\Finance\FinancialCategoryController::class, 'destroy'])->name('categories.destroy');
+
+        // Rincian Kas Per Tour & Laporan Laba/Rugi Otomatis
+        Route::get('/tours', [\App\Http\Controllers\Admin\Finance\ProgramFinanceController::class, 'index'])->defaults('programType', 'tour')->name('tours.index');
+        Route::get('/tours/{id}', [\App\Http\Controllers\Admin\Finance\TourFinanceController::class, 'show'])->name('tours.show');
+        Route::get('/tours/{id}/print', [\App\Http\Controllers\Admin\Finance\TourFinanceController::class, 'print'])->name('tours.print');
+
+        // Rincian Kas Per Mobil & Laporan Laba/Rugi Armada
+        Route::get('/cars', [\App\Http\Controllers\Admin\Finance\ProgramFinanceController::class, 'index'])->defaults('programType', 'mobil')->name('cars.index');
+        Route::get('/cars/{id}', [\App\Http\Controllers\Admin\Finance\CarFinanceController::class, 'show'])->name('cars.show');
+        Route::get('/cars/{id}/print', [\App\Http\Controllers\Admin\Finance\CarFinanceController::class, 'print'])->name('cars.print');
+
+        // Rincian Kas Per Transfer & Laporan Laba/Rugi Transfer
+        Route::get('/transfers', [\App\Http\Controllers\Admin\Finance\ProgramFinanceController::class, 'index'])->defaults('programType', 'transfer')->name('transfers.index');
+        Route::get('/transfers/{type}/{id}', [\App\Http\Controllers\Admin\Finance\TransferFinanceController::class, 'show'])->name('transfers.show');
+        Route::get('/transfers/{type}/{id}/print', [\App\Http\Controllers\Admin\Finance\TransferFinanceController::class, 'print'])->name('transfers.print');
+
+        // Rincian Kas Per Fun Activity & Laporan Laba/Rugi
+        Route::get('/activities', [\App\Http\Controllers\Admin\Finance\ProgramFinanceController::class, 'index'])->defaults('programType', 'activity')->name('activities.index');
+        Route::get('/activities/{id}', [\App\Http\Controllers\Admin\Finance\ActivityFinanceController::class, 'show'])->name('activities.show');
+        Route::get('/activities/{id}/print', [\App\Http\Controllers\Admin\Finance\ActivityFinanceController::class, 'print'])->name('activities.print');
+
+        // Pending Pembayaran & Piutang (DP & Belum Bayar)
+        Route::get('/receivables', [\App\Http\Controllers\Admin\Finance\ReceivableController::class, 'index'])->name('receivables.index');
+        Route::post('/receivables', [\App\Http\Controllers\Admin\Finance\ReceivableController::class, 'store'])->name('receivables.store');
+        Route::post('/receivables/{id}/pay', [\App\Http\Controllers\Admin\Finance\ReceivableController::class, 'pay'])->name('receivables.pay');
+        Route::delete('/receivables/{id}', [\App\Http\Controllers\Admin\Finance\ReceivableController::class, 'destroy'])->name('receivables.destroy');
+    });
 });
 
 Route::get('/tour', function () {

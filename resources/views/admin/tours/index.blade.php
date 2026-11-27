@@ -62,7 +62,7 @@
                             {{ number_format($tour->hit) }} x
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div class="flex justify-end gap-3">
+                            <div class="flex justify-end items-center gap-3">
                                 <a href="{{ route('admin.tours.edit', $tour->id) }}" class="text-blue-600 hover:text-blue-900 transition-colors">
                                     <i class="fa-solid fa-pen-to-square text-lg"></i>
                                 </a>

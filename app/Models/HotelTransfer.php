@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class HotelTransfer extends Model
 {
+    use \App\Models\Concerns\SeparatesFinancePrograms;
+
 	protected $table = 'hotel_transfer';
 	public $timestamps = false;
 
@@ -33,4 +35,9 @@ class HotelTransfer extends Model
 		'price',
 		'status'
 	];
+
+	public function getRouteTitleAttribute(): string
+	{
+		return ($this->start ?: 'Titik Jemput') . ' ➔ ' . ($this->destination ?: 'Tujuan');
+	}
 }

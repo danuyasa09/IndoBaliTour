@@ -46,11 +46,26 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->level === 'admin' || $this->level === 'superadmin';
+        return $this->canManageContent();
     }
 
     public function getFilamentName(): string
     {
         return $this->nama ?? $this->username;
+    }
+
+    public function canManageFinance(): bool
+    {
+        return in_array($this->accessRole(), ['superadmin', 'finance'], true);
+    }
+
+    public function accessRole(): string
+    {
+        return strtolower(str_replace([' ', '_', '-'], '', $this->level ?? ''));
+    }
+
+    public function canManageContent(): bool
+    {
+        return in_array($this->accessRole(), ['superadmin', 'admin'], true);
     }
 }

@@ -10,9 +10,18 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+    <style>
+        .note-modal { z-index: 1060; }
+        .note-modal-backdrop { z-index: 1050; }
+        .finance-description { overflow-wrap: anywhere; }
+        .finance-description img { max-width: 100%; height: auto; }
+        .finance-description a { color: #2563eb; text-decoration: underline; }
+        .finance-description ul { list-style: disc; padding-left: 1.5rem; }
+        .finance-description ol { list-style: decimal; padding-left: 1.5rem; }
+    </style>
     @stack('styles')
 </head>
-<body class="bg-gray-100 font-sans antialiased text-gray-800" x-data="{ sidebarOpen: false }">
+<body class="admin-panel bg-gray-100 font-sans antialiased text-gray-800" x-data="{ sidebarOpen: false }">
 
     <div class="flex h-screen overflow-hidden">
 
@@ -28,6 +37,7 @@
 
             <!-- Navigation -->
             <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                @if(auth()->user()->canManageContent())
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-brand-red text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
                     <i class="fa-solid fa-gauge-high w-5 text-center"></i>
                     <span class="font-medium">Dashboard</span>
@@ -66,8 +76,40 @@
                     </a>
                 </div>
 
-            <!-- Experience -->
-            <div class="pt-4 mt-4 border-t border-gray-800">
+                <!-- Manajemen Keuangan -->
+                @endif
+                @if(auth()->user()->canManageFinance())
+                <div class="pt-4 mt-4 border-t border-gray-800">
+                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Manajemen Keuangan</p>
+                    
+                    <!-- Halaman 1: Keuangan Umum -->
+                    <a href="{{ route('admin.finance.general') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.finance.general') || (request()->routeIs('admin.finance.index') && request('scope', 'umum') === 'umum' && !request()->routeIs('admin.finance.transactions')) ? 'bg-brand-red text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                        <i class="fa-solid fa-wallet w-5 text-center"></i>
+                        <span class="font-medium">Keuangan Umum</span>
+                    </a>
+
+                    <!-- Halaman 2: Kategori Keuangan (Tour, Fun Activity, Transfer, Mobil) -->
+                    <a href="{{ route('admin.finance.kategori') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.finance.kategori') || request()->routeIs('admin.finance.tours.*') || request()->routeIs('admin.finance.cars.*') || request()->routeIs('admin.finance.transfers.*') || request()->routeIs('admin.finance.activities.*') ? 'bg-brand-red text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                        <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                        <span class="font-medium">Keuangan Program</span>
+                    </a>
+
+                    <a href="{{ route('admin.finance.programs.create') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.finance.programs.create') ? 'bg-brand-red text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                        <i class="fa-solid fa-square-plus w-5 text-center"></i>
+                        <span class="font-medium">Tambah Program</span>
+                    </a>
+
+                    <!-- Halaman 3: Semua Kategori Transaksi -->
+                    <a href="{{ route('admin.finance.categories.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.finance.categories.*') ? 'bg-brand-red text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                        <i class="fa-solid fa-tags w-5 text-center"></i>
+                        <span class="font-medium">Semua Kategori Transaksi</span>
+                    </a>
+                </div>
+
+                <!-- Experience -->
+                @endif
+                @if(auth()->user()->canManageContent())
+                <div class="pt-4 mt-4 border-t border-gray-800">
                 <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Experiences</p>
                 <a href="{{ route('admin.albums.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.albums.*') ? 'bg-brand-red text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
                     <i class="fa-solid fa-images w-5 text-center"></i>
@@ -93,6 +135,16 @@
             </div>
 
             <!-- Bottom Profile -->
+            @endif
+            @if(auth()->user()->accessRole() === 'superadmin')
+            <div class="pt-4 mt-4 border-t border-gray-800">
+                <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Pengaturan</p>
+                <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('admin.users.*') ? 'bg-brand-red text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                    <i class="fa-solid fa-users-gear w-5 text-center"></i>
+                    <span class="font-medium">Kelola Akun</span>
+                </a>
+            </div>
+            @endif
             <div class="bg-gray-950 p-4 border-t border-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="bg-brand-red text-white w-9 h-9 rounded-full flex items-center justify-center font-bold">
@@ -134,14 +186,14 @@
             <!-- Page Content -->
             <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-gray-50">
                 <!-- Header Title -->
-                <div class="mb-6 flex justify-between items-end">
-                    <div>
+                <div class="mb-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+                    <div class="min-w-[280px]">
                         <h1 class="text-2xl font-bold text-gray-900">@yield('title', 'Dashboard')</h1>
                         @hasSection('subtitle')
-                            <p class="text-sm text-gray-500 mt-1">@yield('subtitle')</p>
+                            <p class="text-sm text-gray-500 mt-1 max-w-2xl">@yield('subtitle')</p>
                         @endif
                     </div>
-                    <div>
+                    <div class="flex items-center gap-2 flex-wrap justify-start xl:justify-end">
                         @yield('actions')
                     </div>
                 </div>
@@ -170,6 +222,7 @@
     <script>
         $(document).ready(function() {
             $('.summernote').summernote({
+                dialogsInBody: true,
                 placeholder: 'Tuliskan deskripsi atau konten di sini...',
                 tabsize: 2,
                 height: 200,
@@ -190,6 +243,26 @@
                         }
                     }
                 }
+            });
+
+            document.querySelectorAll('[data-finance-description]').forEach(function(textarea) {
+                const editor = $(textarea);
+                const editable = editor.next('.note-editor').find('.note-editable');
+                editable.attr('aria-label', 'Deskripsi transaksi');
+                textarea.form.addEventListener('submit', function(event) {
+                    const html = editor.summernote('code');
+                    textarea.value = html;
+                    const content = document.createElement('div');
+                    content.innerHTML = html;
+                    if (!content.textContent.replace(/\u00a0/g, ' ').trim() && !content.querySelector('img[src]')) {
+                        event.preventDefault();
+                        alert('Deskripsi wajib berisi teks, tautan, atau gambar.');
+                        editor.summernote('focus');
+                    }
+                });
+                textarea.form.addEventListener('reset', function() {
+                    editor.summernote('code', textarea.defaultValue);
+                });
             });
         });
 

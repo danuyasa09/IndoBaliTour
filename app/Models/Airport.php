@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Airport extends Model
 {
+    use \App\Models\Concerns\SeparatesFinancePrograms;
+
 	protected $table = 'airport';
 	public $timestamps = false;
 
@@ -29,4 +31,9 @@ class Airport extends Model
 		'price',
 		'status'
 	];
+
+	public function getRouteTitleAttribute(): string
+	{
+		return ($this->start ?: 'Airport') . ' ➔ ' . ($this->destination ?: 'Tujuan');
+	}
 }

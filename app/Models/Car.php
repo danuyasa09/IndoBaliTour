@@ -21,8 +21,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Car extends Model
 {
+    use \App\Models\Concerns\SeparatesFinancePrograms;
+
 	protected $table = 'car';
-	public $incrementing = false;
 	public $timestamps = false;
 
 	protected $fillable = [
@@ -32,4 +33,9 @@ class Car extends Model
 		'status',
 		'slug'
 	];
+
+	public function financialTransactions()
+	{
+		return $this->hasMany(FinancialTransaction::class, 'car_id');
+	}
 }

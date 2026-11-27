@@ -16,7 +16,16 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && (strtolower(Auth::user()->level) === 'admin' || strtolower(Auth::user()->level) === 'super admin')) {
+        if (Auth::check()) {
+            $user = Auth::user();
+            if ($request->routeIs('admin.finance.*')) {
+                abort_unless($user->canManageFinance(), 403, 'Anda tidak memiliki akses ke keuangan.');
+                return $next($request);
+            }
+            if ($user->accessRole() === 'finance' && $request->routeIs('admin.dashboard')) {
+                return redirect()->route('admin.finance.general');
+            }
+            abort_unless($user->canManageContent(), 403, 'Anda tidak memiliki akses ke halaman ini.');
             return $next($request);
         }
 

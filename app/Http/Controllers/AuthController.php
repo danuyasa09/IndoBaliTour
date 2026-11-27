@@ -23,7 +23,16 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended(url('/admin'));
+            $user = Auth::user();
+            if (!$user->canManageContent() && !$user->canManageFinance()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return redirect()->route('login')->withErrors(['username' => 'Hak akses akun tidak dikenali. Hubungi super admin.']);
+            }
+            // Jangan gunakan intended URL lintas hak akses dari sesi sebelumnya.
+            $request->session()->forget('url.intended');
+            return redirect()->route($user->accessRole() === 'finance' ? 'admin.finance.general' : 'admin.dashboard');
         }
 
         return back()->withErrors([

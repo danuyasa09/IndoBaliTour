@@ -30,8 +30,17 @@
    - [3.9 Manajemen Lamaran Kerja (Job Applications)](#39-manajemen-lamaran-kerja-job-applications)
    - [3.10 Manajemen Galeri Album Foto & Video Dokumentasi](#310-manajemen-galeri-album-foto--video-dokumentasi)
    - [3.11 Manajemen Layanan Transfer (Bandara & Hotel)](#311-manajemen-layanan-transfer-bandara--hotel)
-4. [Diagram Alur Sistem (Booking Workflow)](#4-diagram-alur-sistem-booking-workflow)
-5. [Panduan Teknis & Troubleshooting](#5-panduan-teknis--troubleshooting)
+4. [Panduan Modul Keuangan & Akuntansi (Finance Module)](#4-panduan-modul-keuangan--akuntansi-finance-module)
+   - [4.1 Hak Akses Role Keuangan](#41-hak-akses-role-keuangan)
+   - [4.2 Dashboard Finansial & Indikator Kas](#42-dashboard-finansial--indikator-kas)
+   - [4.3 Bagan Akun Standar (Chart of Accounts)](#43-bagan-akun-standar-chart-of-accounts)
+   - [4.4 Pencatatan Jurnal Transaksi (Debit & Kredit)](#44-pencatatan-jurnal-transaksi-debit--kredit)
+   - [4.5 Laporan Keuangan Standar (P&L, Neraca, Arus Kas, Neraca Saldo)](#45-laporan-keuangan-standar)
+   - [4.6 Ekspor & Impor Data (CSV & Cetak PDF)](#46-ekspor--impor-data-csv--cetak-pdf)
+   - [4.7 Log Aktivitas & Jejak Audit (Audit Trail)](#47-log-aktivitas--jejak-audit-audit-trail)
+   - [4.8 Pengaturan Modul Keuangan](#48-pengaturan-modul-keuangan)
+5. [Diagram Alur Sistem (Booking & Finance Workflow)](#5-diagram-alur-sistem-booking-workflow)
+6. [Panduan Teknis & Troubleshooting](#6-panduan-teknis--troubleshooting)
 
 ---
 
@@ -349,7 +358,120 @@ Akses melalui menu:
 
 ---
 
-## 4. Diagram Alur Sistem (Booking Workflow)
+## 4. Panduan Modul Keuangan & Buku Kas (Finance & Cash Book Module)
+
+Modul **Keuangan & Buku Kas** dirancang khusus untuk kemudahan operasional harian Indo Bali Tour. Sistem memisahkan **transaksi kas riil (uang masuk & keluar)** dengan pencatatan terstruktur antara **transaksi operasional umum** dan **transaksi per paket tour**, lengkap dengan perhitungan laba/rugi otomatis, pengelolaan pending pembayaran (piutang/DP), serta cetak invoice dan struk.
+
+### 4.1 Hak Akses Role Keuangan
+Sistem membedakan dua tingkatan akses pada modul keuangan:
+1. **Full Access (`admin`, `superadmin`, `finance_admin`):**
+   - Berhak mencatat, mengedit, dan menghapus transaksi kas masuk & keluar.
+   - Berhak mengelola piutang (menerima pelunasan kas atau mencatat tagihan baru).
+   - Berhak mengelola jenis/kategori transaksi dan melakukan export rekap ke Excel.
+2. **Read-Only (`finance_viewer`):**
+   - Hanya memiliki izin membaca buku kas, melihat rincian laba/rugi tour, serta mencetak invoice dan struk (tombol ubah/hapus disembunyikan otomatis).
+
+---
+
+### 4.2 Struktur Menu Sidebar & Navigasi (Manajemen Keuangan)
+Akses melalui grup menu **Manajemen Keuangan** pada sidebar panel admin:
+1. **Keuangan Umum** (`/admin/finance` atau `/admin/finance/general`):
+   - Berfokus pada pencatatan dan pemantauan arus kas operasional umum (Non-Tour) Indo Bali Tour (seperti biaya kantor, gaji, perlengkapan, dll).
+2. **Riwayat Semua Transaksi** (`/admin/finance/transactions`):
+   - Menampilkan daftar lengkap seluruh mutasi kas riil baik operasional umum maupun per paket tour dalam satu linimasa terintegrasi.
+3. **Semua Kategori Transaksi** (`/admin/finance/categories`):
+   - Manajemen master jenis kategori uang masuk dan uang keluar yang digunakan dalam pencatatan transaksi harian.
+
+> **💡 Akses Cepat Sub-Fitur:** Pada bilah atas (action bar) halaman Keuangan Umum dan Riwayat Semua Transaksi, tersedia tombol pintas langsung menuju **Kas Per Tour (Laba/Rugi)**, **Pending & Piutang**, **Semua Kategori**, **Cetak Rekap**, dan **Export Excel**.
+
+### 4.3 Buku Kas Utama: 4 Container Utama Finansial
+Halaman Keuangan dilengkapi **4 Kartu Ringkasan Finansial Utama**:
+1. **Kas Bersih:** Sisa saldo kas riil fisik/rekening yang tersedia di tangan saat ini (Total Kas Masuk - Total Kas Keluar). Dilengkapi indikator Surplus Kas atau Defisit Kas.
+2. **Keuntungan:** Total laba bersih operasional dan paket tour (Omzet kas & piutang dikurangi pengeluaran). Dilengkapi indikator otomatis 🟢 **Untung**, 🔴 **Rugi**, atau 🟡 **Impas (BEP)**.
+3. **Pengeluaran:** Akumulasi seluruh biaya kas yang dikeluarkan beserta jumlah transaksi kas keluar.
+4. **Piutang:** Total nilai tagihan tamu yang masih menunggu pembayaran (DP belum lunas atau belum dibayar sama sekali) dengan tautan langsung ke halaman modul piutang.
+- **Format Input Nominal Otomatis:** Input angka menggunakan pemisah titik ribuan secara langsung saat mengetik (contoh: ketik `150000` menjadi `150.000`).
+
+---
+
+### 4.4 Pembagian Transaksi: Transaksi Umum vs Per Tour
+Setiap mutasi kas diklasifikasikan dengan jelas:
+1. **🏢 Transaksi Umum (General):**
+   - Digunakan untuk pengeluaran/pemasukan rutin non-paket (contoh: listrik kantor, WiFi, perlengkapan ATK, servis rutin armada kantor, gaji bulanan, fee rekanan umum).
+2. **🏝️ Transaksi Khusus Tour:**
+   - Dialokasikan langsung ke paket tour tertentu (contoh: pelunasan tamu, uang muka DP tour, tiket masuk objek wisata tour Nusa Penida, BBM supir, konsumsi makan tamu, fastboat, dll).
+   - Transaksi tour memuat durasi/periode perjalanan (misal: 3-5 hari), tanggal pelaksanaan, dan nama tamu.
+
+---
+
+### 4.5 Rincian Kas Per Tour (Laporan Laba/Rugi Otomatis)
+Akses: **Tombol "Kas Per Tour" pada Header Keuangan** (`/admin/finance/tours`).
+- **Perhitungan Otomatis Sistem:**
+  - Menghitung akumulasi **Kas Masuk (Pendapatan Tour)**.
+  - Menghitung akumulasi **Kas Keluar (Biaya Operasional Tour)**.
+  - Menghasilkan **Laba / (Rugi) Bersih** beserta persentase margin keuntungan.
+- **Indikator Status Keuangan Otomatis:**
+  - 🟢 **UNTUNG (PROFIT):** Diberikan otomatis jika kas masuk > kas keluar (dilengkapi nominal laba).
+  - 🔴 **RUGI (LOSS):** Diberikan otomatis jika biaya operasional > kas masuk (dilengkapi nominal defisit).
+  - 🟡 **IMPAS (BEP):** Pendapatan persis sama dengan pengeluaran.
+- **Rincian Detail Per Tour:** Klik tombol **Rincian** pada paket tour untuk memeriksa buku kas mikro khusus tour tersebut dan mencetak laporan resmi via tombol **Cetak Laporan**.
+
+---
+
+### 4.6 Modul Pending Pembayaran & Piutang (DP atau Belum Bayar)
+Akses: **Tombol "Pending & Piutang" pada Header Keuangan** (`/admin/finance/receivables`).
+- **Kategori Status Pembayaran:**
+  - 🔴 **Belum Bayar (Pending):** Tagihan paket tour yang belum dibayarkan sama sekali oleh tamu (kas masuk = Rp 0).
+  - 🟡 **DP (Sebagian Terbayar):** Tamu sudah membayar uang muka (DP), sisa tagihan belum terlunasi.
+  - 🟢 **Lunas:** Tagihan paket tour telah terbayar penuh.
+- **Otomatisasi Kas Riil:**
+  - Saat mencatat pembayaran DP atau menekan tombol **"Terima Kas"** untuk pelunasan piutang, sistem **otomatis mencatat transaksi Kas Masuk ke Buku Kas** dan memperbarui sisa tagihan tanpa perlu input ganda!
+
+---
+
+### 4.6 Periode Tour & Filter Pencarian Per Tour
+- **Dukungan Periode Tour (3-5 Hari):**
+  - Formulir kas dan piutang menyediakan pilihan durasi perjalanan (1 Hari, 2 Hari 1 Malam, 3 Hari 2 Malam, 4 Hari 3 Malam, 5 Hari, dst.) serta rentang tanggal pelaksanaan.
+- **Pencarian & Filter Canggih:**
+  - Filter rentang periode: Per Hari, Rentang Bulan (Bulan 1–6 / 1–4), Per Tahun, atau Kapan Saja.
+  - Filter Lingkup: Semua Lingkup, Hanya Umum, atau Hanya Per Tour.
+  - Filter Dropdown: **Search / Pilih Per Tour** untuk langsung melihat mutasi kas satu paket tour tertentu.
+  - Kolom pencarian teks multi-kriteria: mencari nomor transaksi, deskripsi, nama tamu, nama tour, hingga referensi.
+
+---
+
+### 4.7 Cetak Invoice & Struk / Bukti Kas
+- **Invoice Kas Minimalis:** Format rapi sesuai standar resmi Indo Bali Tour (logo, nomor kode, tanggal, kategori, nama paket tour, periode tour, nama tamu, total harga, dan disclaimer resmi).
+- **Struk / Kwitansi Kas:** Memuat teks terbilang rupiah Indonesia (e.g. *“Satu Juta Lima Ratus Ribu Rupiah”*) dan 3 kolom tanda tangan (Diterima Oleh, Disetujui, Kasir/Admin).
+- Keduanya siap dicetak atau disimpan ke file PDF melalui tombol cetak di peramban web.
+
+---
+
+### 4.6 Ekspor & Impor Data (CSV & Cetak PDF)
+- **Cetak Laporan / PDF:** Setiap halaman laporan dilengkapi tombol **Cetak / PDF** dengan layout resmi bersih, kop surat perusahaan, serta kolom tanda tangan *Admin Keuangan* dan *Pimpinan*.
+- **Export CSV:** Unduh rekapan akun, jurnal transaksi, atau laporan dalam format spreadsheet CSV yang kompatibel dengan Microsoft Excel dan Google Sheets.
+- **Import Transaksi CSV:** Admin dapat mengunggah mutasi transaksi massal melalui tombol **Import CSV** pada menu Jurnal Transaksi dengan format kolom: `tanggal, kode_akun, tipe, nominal, keterangan, referensi, kategori`.
+
+---
+
+### 4.7 Log Aktivitas & Jejak Audit (Audit Trail)
+Akses: **Keuangan & Finansial > Log Aktivitas** (`/admin/finance/audit_logs`).
+- Mencatat secara otomatis setiap aksi: pembuatan akun, update akun, penghapusan transaksi, maupun pengubahan setelan keuangan.
+- Menyimpan nama pengguna, tanggal/jam presisi, alamat IP, user agent peramban, serta perbandingan data lama (*old values*) vs data baru (*new values*).
+
+---
+
+### 4.8 Pengaturan Modul Keuangan
+Akses: **Keuangan & Finansial > Pengaturan** (`/admin/finance/settings`).
+- **Nama Perusahaan:** Ditampilkan pada kop surat cetak dokumen laporan.
+- **Akun Kas Utama Default:** Akun likuiditas patokan arus kas.
+- **Prefix Kode Transaksi:** Format awalan kode bukti jurnal (default: `TRX-`).
+- **Simbol Mata Uang:** Format mata uang lokal (default: `Rp`).
+- **Nomor Telepon & Alamat:** Identitas kop surat laporan.
+
+---
+
+## 5. Diagram Alur Sistem (Booking & Finance Workflow)
 
 ```mermaid
 flowchart TD
@@ -374,11 +496,17 @@ flowchart TD
     H -->|Book via WhatsApp| M[Membuka Chat WhatsApp Otomatis]
     M --> N[Komunikasi Langsung dengan CS Indo Bali Tour]
     N --> K
+
+    K --> O[Pencatatan Keuangan / Finance Module]
+    O --> P[Catat Penerimaan Kas / DP di Jurnal Transaksi]
+    O --> Q[Catat Pengeluaran BBM, Tiket, Fee Guide]
+    P --> R[Laporan Otomatis: Laba Rugi, Neraca, Arus Kas]
+    Q --> R
 ```
 
 ---
 
-## 5. Panduan Teknis & Troubleshooting
+## 6. Panduan Teknis & Troubleshooting
 
 ### 5.1 Persyaratan Sistem
 - **Web Server:** Apache / Nginx (atau bawaan Laragon / XAMPP)

@@ -1,32 +1,14 @@
 <?php
 
-/**
- * Created by Reliese Model.
- */
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Class Funactivity
- * 
- * @property string|null $title
- * @property string|null $content
- * @property int|null $hit
- * @property string|null $status
- * @property string|null $pricelist
- * @property string|null $price
- * @property string|null $description
- * @property string|null $slug
- * @property string|null $img
- *
- * @package App\Models
- */
 class Funactivity extends Model
 {
+    use \App\Models\Concerns\SeparatesFinancePrograms;
+
 	protected $table = 'funactivity';
-	public $incrementing = false;
 	public $timestamps = false;
 
 	protected $casts = [
@@ -44,4 +26,26 @@ class Funactivity extends Model
 		'slug',
 		'img'
 	];
+
+	/**
+	 * Relasi ke transaksi keuangan kas
+	 */
+	public function financialTransactions()
+	{
+		return $this->hasMany(FinancialTransaction::class, 'activity_id');
+	}
+
+	/**
+	 * Accessor untuk URL gambar
+	 */
+	public function getImageUrlAttribute()
+	{
+		if (!$this->img) {
+			return null;
+		}
+		if (str_starts_with($this->img, 'http')) {
+			return $this->img;
+		}
+		return asset('images/fun_activities/' . $this->img);
+	}
 }

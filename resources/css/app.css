@@ -33,6 +33,57 @@ body {
     display: none !important;
 }
 
+/* Shared action buttons for every admin table, including nested detail tables. */
+.admin-panel table :is(a, button):has(> :is(.fa-eye, .fa-pen-to-square, .fa-pen, .fa-pencil, .fa-edit, .fa-trash-can, .fa-trash)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color 150ms, border-color 150ms;
+}
+
+.admin-panel table :is(a, button):has(> :is(.fa-eye, .fa-pen-to-square, .fa-pen, .fa-pencil, .fa-edit, .fa-trash-can, .fa-trash)):hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.admin-panel table :is(a, button):has(> :is(.fa-eye, .fa-pen-to-square, .fa-pen, .fa-pencil, .fa-edit, .fa-trash-can, .fa-trash)):focus-visible {
+    outline: 2px solid #64748b;
+    outline-offset: 2px;
+}
+
+.admin-panel table :is(a, button) > :is(.fa-eye, .fa-pen-to-square, .fa-pen, .fa-pencil, .fa-edit, .fa-trash-can, .fa-trash) {
+    color: inherit;
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 900;
+}
+
+.admin-panel table :is(a, button) > :is(.fa-pen-to-square, .fa-edit)::before {
+    content: '\f303';
+}
+
+.admin-panel table :is(a, button):has(> :is(.fa-trash-can, .fa-trash)) {
+    color: #ef4444;
+    background: #fff1f2;
+    border-color: #ffe4e6;
+}
+
+.admin-panel table :is(a, button):has(> :is(.fa-trash-can, .fa-trash)):hover {
+    background: #ffe4e6;
+    border-color: #fecdd3;
+}
+
 /* Responsive Image Styling for Detail Cards & Content */
 .content-wrapper img,
 .article-content img,
